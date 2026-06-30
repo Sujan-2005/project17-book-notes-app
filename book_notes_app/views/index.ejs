@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Book Notes - Track Your Reading Journey</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>📚 My Book Notes</h1>
+    <p class="header-subtitle">Keep track of your reading journey and favorite books</p>
+  </div>
+
+  <div class="nav-bar">
+    <div></div>
+    <a href="/add" class="btn">➕ Add New Book</a>
+  </div>
+
+  <% if (books.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📖</div>
+      <h2>No books yet</h2>
+      <p>Start building your reading collection by adding your first book!</p>
+      <a href="/add" class="btn" style="margin-top: 20px;">Add Your First Book</a>
+    </div>
+  <% } else { %>
+    <div class="books-grid">
+      <% books.forEach(book => { %>
+        <div class="book-card">
+          <div class="book-top">
+            <div class="book-header">
+              <div class="book-cover">
+                <img src="https://covers.openlibrary.org/b/isbn/<%= book.isbn %>-M.jpg" alt="<%= book.title %>" onerror="this.src='https://via.placeholder.com/120x180?text=No+Cover'" />
+              </div>
+              <div class="book-info">
+                <h3 class="book-title"><%= book.title %></h3>
+                <div class="book-meta">
+                  <p><strong>Author:</strong> <%= book.author %></p>
+                  <p><strong>Rating:</strong> <span class="rating"><%= book.rating %></span><span class="stars">★</span>/5</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <% if (book.genre) { %>
+            <div class="genre-badges">
+              <% book.genre.split(',').forEach(tag => { %>
+                <span class="badge"><%= tag.trim() %></span>
+              <% }) %>
+            </div>
+          <% } %>
+
+          <% if (book.status) { %>
+            <div class="status-badge" data-status="<%= book.status %>">
+              <% if (book.status === 'Completed') { %>
+                ✅ Completed
+              <% } else if (book.status === 'Currently Reading') { %>
+                📖 Currently Reading
+              <% } else if (book.status === 'Want to Read') { %>
+                📚 Want to Read
+              <% } else { %>
+                ⏸️ On Hold
+              <% } %>
+            </div>
+          <% } %>
+
+          <% if (book.start_date || book.completed_date) { %>
+            <div class="date-range">
+              <% if (book.start_date) { %>
+                <p class="date-item">📖 Started: <strong><%= new Date(book.start_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %></strong></p>
+              <% } %>
+              <% if (book.completed_date) { %>
+                <p class="date-item">✅ Completed: <strong><%= new Date(book.completed_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %></strong></p>
+              <% } else if (book.start_date) { %>
+                <p class="date-item" style="color: #f59e0b;">⏳ Still Reading...</p>
+              <% } %>
+            </div>
+          <% } %>
+
+          <% if (book.notes) { %>
+            <div class="book-notes"><%= book.notes %></div>
+          <% } %>
+
+          <div class="book-actions">
+            <a href="/edit/<%= book.id %>" class="btn-edit">✏️ Edit</a>
+            <form action="/delete/<%= book.id %>" method="POST" onsubmit="return confirm('Are you sure you want to delete this book?');" style="flex: 1;">
+              <button type="submit" class="btn-delete">🗑️ Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+</body>
+</html>
